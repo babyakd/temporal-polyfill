@@ -15,6 +15,35 @@ describe('full entrypoint', () => {
   })
 })
 
+describe('Temporal.PlainDate.from era codes', () => {
+  const fromEra = (calendar: string, era: string) =>
+    TemporalFull.PlainDate.from({
+      calendar,
+      era,
+      eraYear: 6,
+      monthCode: 'M03',
+      day: 20,
+    })
+
+  it.each([
+    ['japanese', 'REIWA'],
+    ['japanese', ' reiwa'],
+    ['japanese', 'rei-wa'],
+    ['japanese', 'AD'],
+    ['gregory', 'a'],
+    ['gregory', 'b'],
+    ['gregory', 'constructor'],
+  ])('rejects an invalid %s era "%s"', (calendar, era) => {
+    expect(() => fromEra(calendar, era)).toThrow(RangeError)
+  })
+
+  it('accepts exact codes and aliases', () => {
+    expect(fromEra('japanese', 'reiwa').year).toBe(2024)
+    expect(fromEra('japanese', 'ad').era).toBe('ce')
+    expect(fromEra('gregory', 'bc').era).toBe('bce')
+  })
+})
+
 describe('Temporal.PlainMonthDay', () => {
   it('does not expose a numeric month field', () => {
     const pmd = new TemporalFull.PlainMonthDay(6, 18)

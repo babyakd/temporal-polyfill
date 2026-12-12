@@ -8,7 +8,7 @@ import { monthCodeNumberToMonth, parseMonthCode } from './calendarMonthCode'
 import { toIntegerWithTrunc } from './cast'
 import * as errorMessages from './errorMessages'
 import { DateFields, DayFields, MonthFields } from './fieldTypes'
-import { gregoryEraOrigins, normalizeEraName } from './intlCalendarConfig'
+import { gregoryEraOrigins } from './intlCalendarConfig'
 import { Overflow } from './optionsModel'
 import {
   clampEntity,
@@ -68,18 +68,18 @@ export function resolveCalendarYear(
       throwRangeError(errorMessages.forbiddenEraParts)
     }
 
-    const normalizedEra = normalizeEraName(era)
-    const eraOrigin = eraOrigins[normalizedEra]
-
-    if (eraOrigin === undefined) {
+    // CanonicalizeEraInCalendar matches only the calendar's exact codes and
+    // aliases. Inherited keys such as "constructor" are not era codes.
+    if (!Object.prototype.hasOwnProperty.call(eraOrigins, era)) {
       throwRangeError(errorMessages.invalidEra(era))
     }
+    const eraOrigin = eraOrigins[era]
 
     // ISO/Gregory use the compact era-origin convention directly. External
     // calendars get the last word because a few era systems count from an
     // offset epoch instead of the usual forward/reverse origin.
     const yearByEra = exoticCalendar?.computeYearFromEra
-      ? exoticCalendar.computeYearFromEra(eraYear, normalizedEra, eraOrigin)
+      ? exoticCalendar.computeYearFromEra(eraYear, era, eraOrigin)
       : eraYearToYear(eraYear, eraOrigin)
 
     if (year !== undefined && year !== yearByEra) {

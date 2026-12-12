@@ -3,10 +3,15 @@ export const gregoryCalendarId = 'gregory'
 
 // Gregorian CE/BCE input resolves relative to ISO year 0:
 // CE 1 -> ISO 1, BCE 1 -> ISO 0, BCE 2 -> ISO -1, etc.
-export const gregoryEraOrigins: Record<string, number> = { 'bce': -1, 'ce': 0 }
+// Japanese shares these codes and their exact aliases.
+export const gregoryEraOrigins: Record<string, number> = {
+  'bce': -1,
+  'bc': -1,
+  'ce': 0,
+  'ad': 0,
+}
 
-// Normalize era names from either user input or Intl output into a stable,
-// punctuation-insensitive token before calendar-specific era lookup.
+// Only normalize localized era names from Intl output, never user input.
 export function normalizeEraName(era: string): string {
   const normalized = era
     .normalize('NFD') // 'Shōwa' -> 'Showa'
